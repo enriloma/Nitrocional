@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserGoalProfile": {
+      "title": "UserGoalProfile",
+      "description": "Objetivos diarios de calorías y macronutrientes del usuario.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identificador UID de Firebase Auth del propietario."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del usuario."
+        },
+        "dailyCalorieGoal": {
+          "type": "integer",
+          "description": "Objetivo diario en kilocalorías (800-8000)."
+        },
+        "proteinGoalG": {
+          "type": "integer",
+          "description": "Objetivo diario de proteínas en gramos (20-500)."
+        },
+        "carbsGoalG": {
+          "type": "integer",
+          "description": "Objetivo diario de carbohidratos en gramos (20-800)."
+        },
+        "fatGoalG": {
+          "type": "integer",
+          "description": "Objetivo diario de grasas en gramos (15-300)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de creación escrita con FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de actualización escrita con FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "dailyCalorieGoal",
+        "proteinGoalG",
+        "carbsGoalG",
+        "fatGoalG",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "Registro individual de alimento o plato consumido por el usuario.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identificador UID del propietario."
+        },
+        "name": {
+          "type": "string",
+          "description": "Nombre del alimento o plato en castellano."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Marca comercial opcional del producto."
+        },
+        "mealType": {
+          "type": "string",
+          "enum": ["DESAYUNO", "COMIDA", "CENA", "SNACK"],
+          "description": "Momento del día de la ingesta."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Fecha local de la comida en formato YYYY-MM-DD."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["FOTO_IA", "CODIGO_BARRAS", "MANUAL"],
+          "description": "Origen del registro nutricional."
+        },
+        "barcode": {
+          "type": "string",
+          "description": "Código de barras EAN/UPC opcional."
+        },
+        "portionGrams": {
+          "type": "number",
+          "description": "Peso de la ración en gramos o mililitros."
+        },
+        "calories": {
+          "type": "number",
+          "description": "Aporte energético total en kcal."
+        },
+        "proteinG": {
+          "type": "number",
+          "description": "Proteínas totales en gramos."
+        },
+        "carbsG": {
+          "type": "number",
+          "description": "Carbohidratos totales en gramos."
+        },
+        "fatG": {
+          "type": "number",
+          "description": "Grasas totales en gramos."
+        },
+        "fiberG": {
+          "type": "number",
+          "description": "Fibra total opcional en gramos."
+        },
+        "nutriScore": {
+          "type": "string",
+          "description": "Puntuación Nutri-Score opcional (a-e)."
+        },
+        "aiNotes": {
+          "type": "string",
+          "description": "Desglose o comentario nutricional breve generado por IA."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de creación escrita con FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de actualización escrita con FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "mealType",
+        "dateKey",
+        "source",
+        "portionGrams",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "UserGoalProfile" },
+      "description": "Configuración privada de objetivos nutricionales diarios del usuario (docId = settings)."
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": { "$ref": "MealEntry" },
+      "description": "Diario privado de comidas registradas por cada usuario."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">NutriClara</string>
+    <string name="nav_today">Hoy</string>
+    <string name="nav_scan">Escanear</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="auth_tagline">Controla tus calorías con claridad</string>
+    <string name="auth_subtitle">Escanea códigos de barras o haz una foto a tu plato para conocer al instante sus calorías y nutrientes.</string>
+    <string name="auth_feature_photo">Foto con IA nutricional</string>
+    <string name="auth_feature_barcode">Escáner de códigos de barras</string>
+    <string name="auth_feature_sync">Diario guardado en tu cuenta</string>
+    <string name="auth_google_button">Continuar con Google</string>
+    <string name="auth_hero_description">Bol mediterráneo saludable con aguacate, huevo y garbanzos</string>
+
+    <string name="today_remaining_label">Restantes</string>
+    <string name="today_consumed_label">Consumidas</string>
+    <string name="today_goal_label">Objetivo</string>
+    <string name="today_over_goal">Superadas</string>
+    <string name="today_add_meal">Añadir</string>
+    <string name="today_empty_title">Aún no has registrado comidas</string>
+    <string name="today_empty_subtitle">Haz una foto a tu plato, escanea un producto o añade una entrada manual.</string>
+    <string name="today_empty_image_desc">Plato vacío ilustrado con aguacate y rama de olivo</string>
+
+    <string name="macro_protein">Proteínas</string>
+    <string name="macro_carbs">Carbohidratos</string>
+    <string name="macro_fat">Grasas</string>
+    <string name="macro_fiber">Fibra</string>
+
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_lunch">Comida</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="meal_snack">Snack</string>
+
+    <string name="source_photo_ai">Foto IA</string>
+    <string name="source_barcode">Código</string>
+    <string name="source_manual">Manual</string>
+
+    <string name="scan_title">Escanear alimento</string>
+    <string name="scan_tab_photo">Foto con IA</string>
+    <string name="scan_tab_barcode">Código de barras</string>
+    <string name="scan_take_photo">Hacer foto</string>
+    <string name="scan_pick_gallery">Elegir de galería</string>
+    <string name="scan_analyzing">Analizando tu plato…</string>
+    <string name="scan_searching_barcode">Buscando información nutricional…</string>
+    <string name="scan_camera_permission_title">Permiso de cámara necesario</string>
+    <string name="scan_camera_permission_body">Para escanear códigos de barras y fotografiar tus comidas necesitamos acceso a la cámara. También puedes elegir fotos desde la galería o introducir el código manualmente.</string>
+    <string name="scan_camera_permission_button">Conceder permiso</string>
+    <string name="scan_barcode_hint">Coloca el código de barras dentro del marco</string>
+    <string name="scan_manual_barcode_label">Código de barras (EAN / UPC)</string>
+    <string name="scan_manual_barcode_search">Buscar</string>
+    <string name="scan_save_to_diary">Guardar en mi diario</string>
+    <string name="scan_retry">Analizar otro</string>
+
+    <string name="history_title">Tu evolución</string>
+    <string name="history_weekly_avg">Media diaria</string>
+    <string name="history_streak">Días seguidos</string>
+    <string name="history_last_7_days">Últimos 7 días</string>
+    <string name="history_goal_line">Objetivo diario</string>
+
+    <string name="settings_title">Ajustes y objetivos</string>
+    <string name="settings_goals_section">Objetivos diarios</string>
+    <string name="settings_save_goals">Guardar objetivos</string>
+    <string name="settings_goals_saved">Objetivos guardados correctamente</string>
+    <string name="settings_calc_button">Calcular mi objetivo estimado</string>
+    <string name="settings_sign_out">Cerrar sesión</string>
+
+    <string name="manual_add_title">Añadir comida manualmente</string>
+    <string name="manual_edit_title">Editar registro</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+</resources>

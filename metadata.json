@@ -1,0 +1,6 @@
+{
+  "name": "NutriClara",
+  "description": "Contador de calorías en castellano con escáner de código de barras y análisis nutricional mediante fotos de tus comidas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
