@@ -233,7 +233,7 @@ fun TodayScreen(
                                 }
                                 items(
                                     items = entries,
-                                    key = { it.id.ifBlank { "${it.name}_${it.createdAt}" } }
+                                    key = { it.id.ifBlank { "${it.name}_${it.createdAtMillis}" } }
                                 ) { entry ->
                                     MealEntryCard(
                                         entry = entry,

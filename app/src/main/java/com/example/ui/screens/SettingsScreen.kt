@@ -21,16 +21,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,10 +53,8 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
-    userEmail: String?,
     profile: UserGoalProfile,
     onSaveGoals: (String, Int, Int, Int, Int) -> Unit,
-    onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var displayName by remember { mutableStateOf(profile.displayName) }
@@ -115,7 +111,7 @@ fun SettingsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Person,
+                                imageVector = Icons.Rounded.PhoneAndroid,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(28.dp)
@@ -128,7 +124,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = userEmail ?: "Cuenta de Google conectada",
+                                text = "Guardado en tu móvil · Sin cuenta necesaria",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -237,21 +233,6 @@ fun SettingsScreen(
                             Text(stringResource(R.string.settings_save_goals))
                         }
                     }
-                }
-            }
-
-            item(key = "sign_out") {
-                OutlinedButton(
-                    onClick = onSignOut,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("sign_out_button")
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_sign_out))
                 }
             }
         }

@@ -1,10 +1,5 @@
 package com.example.data.model
 
-import androidx.annotation.Keep
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
 import java.util.Calendar
 import java.util.Locale
 
@@ -39,11 +34,8 @@ enum class MealSource(val labelEs: String) {
     }
 }
 
-@Keep
-@IgnoreExtraProperties
 data class MealEntry(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val name: String = "",
     val brand: String? = null,
     val mealType: String = MealType.COMIDA.name,
@@ -58,25 +50,21 @@ data class MealEntry(
     val fiberG: Double? = null,
     val nutriScore: String? = null,
     val aiNotes: String? = null,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val updatedAtMillis: Long = System.currentTimeMillis()
 ) {
     val mealTypeEnum: MealType get() = MealType.fromRaw(mealType)
     val sourceEnum: MealSource get() = MealSource.fromRaw(source)
 }
 
-@Keep
-@IgnoreExtraProperties
 data class UserGoalProfile(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "local_profile",
     val displayName: String = "",
     val dailyCalorieGoal: Long = 2000L,
     val proteinGoalG: Long = 120L,
     val carbsGoalG: Long = 230L,
     val fatGoalG: Long = 65L,
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    val updatedAtMillis: Long = System.currentTimeMillis()
 ) {
     val calorieGoalInt: Int get() = dailyCalorieGoal.toInt().coerceIn(800, 8000)
     val proteinGoalInt: Int get() = proteinGoalG.toInt().coerceIn(20, 500)

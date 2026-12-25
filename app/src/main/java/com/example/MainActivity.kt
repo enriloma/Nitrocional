@@ -36,32 +36,26 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.local.LocalNutritionDatabase
 import com.example.data.model.MealEntry
 import com.example.data.model.MealSource
 import com.example.data.repository.NutritionRepository
 import com.example.firebase.configureAppCheck
-import com.example.ui.auth.AuthScreen
-import com.example.ui.auth.signOutUser
 import com.example.ui.components.MealEditorSheet
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.ScanMode
@@ -70,16 +64,12 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.NutriClaraTheme
 import com.example.ui.viewmodel.NutritionViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Configurar Firebase App Check antes de setContent, ViewModels o llamadas de Firebase
+        // Configurar Firebase App Check antes de setContent, ViewModels o llamadas de IA
         configureAppCheck(this, intent)
 
         enableEdgeToEdge()
@@ -89,7 +79,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    NutriClaraRoot()
+                    NutriClaraAppShell()
                 }
             }
         }
@@ -109,55 +99,16 @@ private enum class AppTab(
 }
 
 @Composable
-private fun NutriClaraRoot() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-
-    DisposableEffect(Unit) {
-        val auth = Firebase.auth
-        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-            currentUser = firebaseAuth.currentUser
-        }
-        auth.addAuthStateListener(listener)
-        onDispose { auth.removeAuthStateListener(listener) }
-    }
-
-    val user = currentUser
-    if (user == null) {
-        AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
-    } else {
-        key(user.uid) {
-            AuthenticatedAppShell(
-                currentUserId = user.uid,
-                userDisplayName = user.displayName.orEmpty(),
-                userEmail = user.email
-            )
-        }
-    }
-}
-
-@Composable
-private fun AuthenticatedAppShell(
-    currentUserId: String,
-    userDisplayName: String,
-    userEmail: String?
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-
+private fun NutriClaraAppShell() {
     val viewModel: NutritionViewModel = viewModel(
-        key = currentUserId,
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val dao = LocalNutritionDatabase.getInstance(app).nutritionDao()
                 NutritionViewModel(
-                    repository = NutritionRepository(db),
-                    currentUserId = currentUserId,
-                    displayNameFallback = userDisplayName
+                    repository = NutritionRepository(dao)
                 )
             }
         }
@@ -266,7 +217,7 @@ private fun AuthenticatedAppShell(
                 Box(modifier = Modifier.weight(1f)) {
                     when (currentTab) {
                         AppTab.TODAY -> TodayScreen(
-                            displayName = goalProfile.displayName.ifBlank { userDisplayName },
+                            displayName = goalProfile.displayName,
                             selectedDateKey = selectedDateKey,
                             mealsUiState = mealsUiState,
                             dayMeals = dayMeals,
@@ -343,16 +294,9 @@ private fun AuthenticatedAppShell(
                         )
 
                         AppTab.SETTINGS -> SettingsScreen(
-                            userEmail = userEmail,
                             profile = goalProfile,
                             onSaveGoals = { name, cal, prot, carbs, fat ->
                                 viewModel.saveGoals(name, cal, prot, carbs, fat)
-                            },
-                            onSignOut = {
-                                signOutUser(
-                                    credentialManager = credentialManager,
-                                    scope = scope
-                                )
                             }
                         )
                     }

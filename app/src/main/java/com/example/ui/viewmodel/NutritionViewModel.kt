@@ -19,7 +19,6 @@ import com.example.data.model.todayDateKey
 import com.example.data.remote.BarcodeLookupResult
 import com.example.data.remote.OpenFoodFactsClient
 import com.example.data.repository.NutritionRepository
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -66,8 +65,6 @@ data class DailyTotals(
 
 class NutritionViewModel(
     private val repository: NutritionRepository,
-    private val currentUserId: String,
-    private val displayNameFallback: String,
     private val foodVisionAnalyzer: FoodVisionAnalyzer = FoodVisionAnalyzer(),
     private val openFoodFactsClient: OpenFoodFactsClient = OpenFoodFactsClient()
 ) : ViewModel() {
@@ -84,16 +81,12 @@ class NutritionViewModel(
     private val _snackbarMessage = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessage: SharedFlow<String> = _snackbarMessage.asSharedFlow()
 
-    val mealsState: StateFlow<DataUiState<List<MealEntry>>> = repository.observeMeals(currentUserId)
+    val mealsState: StateFlow<DataUiState<List<MealEntry>>> = repository.observeMeals()
         .map<List<MealEntry>, DataUiState<List<MealEntry>>> { DataUiState.Success(it) }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            val rootError = firestoreError ?: error
-            Log.w(TAG, "Error observing meals", rootError)
-            emit(DataUiState.Error(rootError.message ?: "No se pudieron cargar tus comidas."))
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing local meals", error)
+            emit(DataUiState.Error(error.message ?: "No se pudieron cargar tus comidas."))
         }
         .stateIn(
             scope = viewModelScope,
@@ -101,11 +94,9 @@ class NutritionViewModel(
             initialValue = DataUiState.Loading
         )
 
-    val goalProfileState: StateFlow<UserGoalProfile> = repository.observeGoalProfile(currentUserId)
+    val goalProfileState: StateFlow<UserGoalProfile> = repository.observeGoalProfile()
         .map { profile ->
             profile ?: UserGoalProfile(
-                userId = currentUserId,
-                displayName = displayNameFallback,
                 dailyCalorieGoal = 2000L,
                 proteinGoalG = 120L,
                 carbsGoalG = 230L,
@@ -113,44 +104,15 @@ class NutritionViewModel(
             )
         }
         .catch { error ->
-            val firestoreError = generateSequence(error) { it.cause }
-                .filterIsInstance<FirebaseFirestoreException>()
-                .firstOrNull()
-            if (firestoreError == null && error is CancellationException) throw error
-            Log.w(TAG, "Error observing profile", firestoreError ?: error)
-            emit(
-                UserGoalProfile(
-                    userId = currentUserId,
-                    displayName = displayNameFallback
-                )
-            )
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing local profile", error)
+            emit(UserGoalProfile())
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            initialValue = UserGoalProfile(
-                userId = currentUserId,
-                displayName = displayNameFallback
-            )
+            initialValue = UserGoalProfile()
         )
-
-    private val _hasExistingProfile = MutableStateFlow(false)
-    val hasExistingProfile: StateFlow<Boolean> = _hasExistingProfile.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            repository.observeGoalProfile(currentUserId)
-                .catch { error ->
-                    val firestoreError = generateSequence(error) { it.cause }
-                        .filterIsInstance<FirebaseFirestoreException>()
-                        .firstOrNull()
-                    if (firestoreError == null && error is CancellationException) throw error
-                }
-                .collect { profile ->
-                    _hasExistingProfile.value = profile != null
-                }
-        }
-    }
 
     val selectedDayMeals: StateFlow<List<MealEntry>> = combine(
         mealsState,
@@ -158,7 +120,7 @@ class NutritionViewModel(
     ) { state, dateKey ->
         val list = (state as? DataUiState.Success)?.data.orEmpty()
         list.filter { it.dateKey == dateKey }
-            .sortedWith(compareBy({ it.mealTypeEnum.sortOrder }, { it.createdAt?.seconds ?: 0L }))
+            .sortedWith(compareBy({ it.mealTypeEnum.sortOrder }, { it.createdAtMillis }))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -475,8 +437,7 @@ class NutritionViewModel(
                 dailyCalorieGoal = dailyCalorieGoal,
                 proteinGoalG = proteinGoalG,
                 carbsGoalG = carbsGoalG,
-                fatGoalG = fatGoalG,
-                existsAlready = _hasExistingProfile.value
+                fatGoalG = fatGoalG
             )
             if (res.isSuccess) {
                 _snackbarMessage.tryEmit("Objetivos guardados correctamente")
