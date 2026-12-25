@@ -14,20 +14,33 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Verificar google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            mkdir -p app
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "app/google-services.json cargado desde el secreto GOOGLE_SERVICES_JSON."
+          elif [ ! -f app/google-services.json ]; then
+            echo "::error::Falta app/google-services.json. Sube app/google-services.json a tu repositorio privado o añádelo como secreto GOOGLE_SERVICES_JSON en Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
 
       - name: Preparar debug.keystore
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
               echo "debug.keystore restaurado desde debug.keystore.base64"
             else
               keytool -genkeypair -v \
